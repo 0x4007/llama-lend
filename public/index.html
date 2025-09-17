@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LlamaLend Manager (Minimal)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <script src="https://unpkg.com/ethers@6/dist/ethers.umd.min.js"></script>
+    <header>
+      <h1>LlamaLend Manager</h1>
+      <div class="cta">
+        <button id="connectBtn">Connect Wallet</button>
+        <span id="addr"></span>
+      </div>
+    </header>
+    <main>
+      <div id="chainStatus" class="banner">Checking network…</div>
+      <section>
+        <h2>Status</h2>
+        <div class="row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <input id="viewAddressInput" placeholder="address to view (optional)" style="flex:1" />
+          <button id="setViewAddressBtn">View</button>
+          <button id="useConnectedBtn">Use Connected</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label>Viewing Address</label>
+            <div class="code" id="viewingAddr">-</div>
+          </div>
+          <div>
+            <label>Market</label>
+            <div class="code" id="marketAddress"></div>
+          </div>
+          <div>
+            <label>Collateral Token</label>
+            <div class="code" id="colToken"></div>
+          </div>
+          <div>
+            <label>Borrowed Token</label>
+            <div class="code" id="borToken"></div>
+          </div>
+          <div>
+            <label>AMM Price</label>
+            <div id="ammPrice">-</div>
+          </div>
+          <div>
+            <label>Loan Exists</label>
+            <div id="loanExists">-</div>
+          </div>
+          <div>
+            <label>Collateral</label>
+            <div id="userColl">-</div>
+          </div>
+          <div>
+            <label>Debt</label>
+            <div id="userDebt">-</div>
+          </div>
+          <div>
+            <label>Price Bands</label>
+            <div id="userBands">-</div>
+          </div>
+          <div>
+            <label>Balances</label>
+            <div id="balances">-</div>
+          </div>
+          <div>
+            <label>Allowances</label>
+            <div id="allowances">-</div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="refreshBtn">Refresh</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Actions</h2>
+        <div class="actions">
+          <div class="card">
+            <h3>Approve Collateral</h3>
+            <input id="approveCollAmount" type="text" placeholder="amount" />
+            <button id="approveCollBtn">Approve</button>
+          </div>
+          <div class="card">
+            <h3>Approve Borrowed</h3>
+            <input id="approveBorrowedAmount" type="text" placeholder="amount" />
+            <button id="approveBorrowedBtn">Approve</button>
+          </div>
+          <div class="card">
+            <h3>Add Collateral</h3>
+            <input id="addCollAmount" type="text" placeholder="amount" />
+            <button id="addCollBtn">Add</button>
+          </div>
+          <div class="card">
+            <h3>Borrow More</h3>
+            <input id="borrowCollDelta" type="text" placeholder="collateral delta (optional)" />
+            <input id="borrowDebtDelta" type="text" placeholder="debt delta" />
+            <button id="borrowMoreBtn">Borrow</button>
+          </div>
+          <div class="card">
+            <h3>Repay Debt</h3>
+            <input id="repayAmount" type="text" placeholder="amount" />
+            <button id="repayBtn">Repay</button>
+          </div>
+          <div class="card">
+            <h3>Remove Collateral</h3>
+            <input id="removeCollAmount" type="text" placeholder="amount" />
+            <button id="removeCollBtn">Remove</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div id="msg"></div>
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+  </html>

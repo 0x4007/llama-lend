@@ -29,7 +29,9 @@ let signer: any | null = null;
 let marketRead: any;
 let marketWrite: any | null = null;
 
-let userAddress: string | null = null;
+let userAddress: string | null = null; // connected wallet address (if any)
+let viewAddress: string | null = null; // arbitrary address to view
+const LS_VIEW_KEY = "ll_view_address";
 
 let collateralToken = {
   address: "",
@@ -114,10 +116,23 @@ async function connectWallet() {
   msg("Wallet connected", "ok");
 
   marketWrite = new ethers.Contract(CONFIG.marketAddress, marketAbi as any, signer);
+  if (!viewAddress) {
+    setViewAddress(userAddress);
+  }
 }
 
 function updateAddressUI() {
   $("addr").textContent = userAddress ? shortAddr(userAddress) : "";
+}
+
+function setViewAddress(addr: string | null) {
+  viewAddress = addr && addr.trim() !== "" ? addr : null;
+  const el = $("viewingAddr");
+  el.textContent = viewAddress ? shortAddr(viewAddress) : "-";
+  try {
+    if (viewAddress) localStorage.setItem(LS_VIEW_KEY, viewAddress);
+    else localStorage.removeItem(LS_VIEW_KEY);
+  } catch {}
 }
 
 async function fetchTokenMeta() {
@@ -149,13 +164,14 @@ async function fetchStatus() {
     if (price) $("ammPrice").textContent = price.toString(); else $("ammPrice").textContent = "-";
   } catch {}
 
-  if (!userAddress) return;
+  const addr = viewAddress ?? userAddress;
+  if (!addr) return;
 
   const [exists, debt, ustate, bands] = await Promise.all([
-    marketRead.loan_exists(userAddress),
-    marketRead.debt(userAddress),
-    marketRead.user_state(userAddress).catch(() => null),
-    marketRead.user_prices(userAddress).catch(() => null),
+    marketRead.loan_exists(addr),
+    marketRead.debt(addr),
+    marketRead.user_state(addr).catch(() => null),
+    marketRead.user_prices(addr).catch(() => null),
   ]);
 
   $("loanExists").textContent = exists ? "yes" : "no";
@@ -178,10 +194,10 @@ async function fetchStatus() {
   const coll = new ethers.Contract(collateralToken.address, erc20Abi as any, readonlyProvider);
   const bor = new ethers.Contract(borrowedToken.address, erc20Abi as any, readonlyProvider);
   const [bColl, bBor, aColl, aBor] = await Promise.all([
-    coll.balanceOf(userAddress),
-    bor.balanceOf(userAddress),
-    coll.allowance(userAddress, CONFIG.marketAddress),
-    bor.allowance(userAddress, CONFIG.marketAddress),
+    coll.balanceOf(addr),
+    bor.balanceOf(addr),
+    coll.allowance(addr, CONFIG.marketAddress),
+    bor.allowance(addr, CONFIG.marketAddress),
   ]);
   $("balances").textContent = `${fmtUnits(bColl, collateralToken.decimals)} ${collateralToken.symbol} | ${fmtUnits(bBor, borrowedToken.decimals)} ${borrowedToken.symbol}`;
   $("allowances").textContent = `${fmtUnits(aColl, collateralToken.decimals)} ${collateralToken.symbol} -> market | ${fmtUnits(aBor, borrowedToken.decimals)} ${borrowedToken.symbol} -> market`;
@@ -287,10 +303,32 @@ async function main() {
   await loadConfig();
   await initProviders();
   await fetchTokenMeta();
+  // Load last viewed address
+  try {
+    const saved = localStorage.getItem(LS_VIEW_KEY);
+    if (saved && /^0x[0-9a-fA-F]{40}$/.test(saved)) {
+      setViewAddress(saved);
+      const input = document.getElementById("viewAddressInput") as HTMLInputElement | null;
+      if (input) input.value = saved;
+    }
+  } catch {}
   await fetchStatus();
 
   $("connectBtn").addEventListener("click", connectWallet);
   $("refreshBtn").addEventListener("click", fetchStatus);
+  $("setViewAddressBtn").addEventListener("click", () => {
+    const v = (document.getElementById("viewAddressInput") as HTMLInputElement).value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { msg("Enter a valid EVM address", "err"); return; }
+    setViewAddress(v);
+    msg("Viewing address set", "ok");
+    fetchStatus();
+  });
+  $("useConnectedBtn").addEventListener("click", () => {
+    if (!userAddress) { msg("Connect a wallet first", "err"); return; }
+    setViewAddress(userAddress);
+    msg("Viewing connected wallet", "ok");
+    fetchStatus();
+  });
   $("approveCollBtn").addEventListener("click", () => actionApprove("collateral"));
   $("approveBorrowedBtn").addEventListener("click", () => actionApprove("borrowed"));
   $("addCollBtn").addEventListener("click", actionAddCollateral);

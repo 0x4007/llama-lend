@@ -1,8 +1,9 @@
 {
   "tasks": {
-    "build": "deno run -A scripts/esbuild.ts",
+    "build": "deno bundle src/main.ts -o public/app.js --platform=browser",
+    "build:ci": "deno bundle src/main.ts -o public/app.js --platform=browser",
+    "cache": "deno cache --lock=deno.lock src/main.ts",
     "dev": "deno run -A --watch=src/,public/,scripts/ server.ts",
     "serve": "deno run -A server.ts"
   }
 }
-

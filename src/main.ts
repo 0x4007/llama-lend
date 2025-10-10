@@ -3,8 +3,8 @@
 declare const ethers: any;
 
 // ABIs
-import marketAbi from "./abi/llamalend_market.json" assert { type: "json" };
-import erc20Abi from "./abi/erc20.json" assert { type: "json" };
+import marketAbi from "./abi/llamalend_market.json" with { type: "json" };
+import erc20Abi from "./abi/erc20.json" with { type: "json" };
 
 type AppConfig = {
   chainId: number;
@@ -43,7 +43,7 @@ let borrowedToken = {
 };
 
 async function loadConfig() {
-  const r = await fetch("/config.json");
+  const r = await fetch("config.json");
   CONFIG = await r.json();
   if (!CONFIG.walletConnectProjectId) {
     console.warn("WALLETCONNECT_PROJECT_ID not set. Set it in env for the server.");

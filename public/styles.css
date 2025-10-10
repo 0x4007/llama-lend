@@ -21,10 +21,17 @@ label{display:block;color:var(--muted);font-size:12px}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .card{background:#0e1521;border:1px solid #1b2536;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
 input{background:#0a0f18;border:1px solid #1b2536;color:var(--text);border-radius:8px;padding:8px}
+#app input.invalid{border-color:#f56565}
 #addr{font-family:var(--mono);font-size:12px;color:var(--muted)}
 #msg{min-height:20px;color:var(--muted);padding:6px 0;font-family:var(--mono)}
 .ok{color:var(--accent)}
 .err{color:var(--danger)}
+.pos{color:var(--accent)}
+.neg{color:var(--danger)}
+.muted{color:var(--muted)}
 .banner{margin:10px 0;padding:8px 12px;border-radius:10px;background:#0e1521;border:1px solid #1b2536;font-family:var(--mono);font-size:12px}
 .banner.good{border-color:#2b6a5a;color:var(--accent)}
 .banner.bad{border-color:#5a2b3a;color:var(--danger)}
+.spinner{width:14px;height:14px;border:2px solid #1b2536;border-top-color:var(--accent);border-radius:50%;display:inline-block;vertical-align:middle;margin-left:8px;animation:spin 0.9s linear infinite}
+.hidden{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}

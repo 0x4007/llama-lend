@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LlamaLend Manager (Minimal)</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body id="app">
     <script src="https://unpkg.com/ethers@6/dist/ethers.umd.min.js"></script>
     <header>
       <h1>LlamaLend Manager</h1>
@@ -46,6 +46,14 @@
             <div id="ammPrice">-</div>
           </div>
           <div>
+            <label>Collateral Value (crvUSD)</label>
+            <div id="collValue">-</div>
+          </div>
+          <div>
+            <label>Net Position (crvUSD)</label>
+            <div id="netPosition">-</div>
+          </div>
+          <div>
             <label>Loan Exists</label>
             <div id="loanExists">-</div>
           </div>
@@ -58,8 +66,20 @@
             <div id="userDebt">-</div>
           </div>
           <div>
-            <label>Price Bands</label>
+            <label>Price Bands ($)</label>
             <div id="userBands">-</div>
+          </div>
+          <div>
+            <label>Band Distance (%)</label>
+            <div id="bandDistancePct">-</div>
+          </div>
+          <div>
+            <label>Health</label>
+            <div id="healthStat">-</div>
+          </div>
+          <div>
+            <label>Liquidatable</label>
+            <div id="liquidatable">-</div>
           </div>
           <div>
             <label>Balances</label>
@@ -72,6 +92,7 @@
         </div>
         <div class="row">
           <button id="refreshBtn">Refresh</button>
+          <span id="refreshSpin" class="spinner hidden" title="Refreshing..."></span>
         </div>
       </section>
 
@@ -81,12 +102,18 @@
           <div class="card">
             <h3>Approve Collateral</h3>
             <input id="approveCollAmount" type="text" placeholder="amount" />
-            <button id="approveCollBtn">Approve</button>
+            <div>
+              <button id="approveCollBtn">Approve</button>
+              <button id="approveCollInfBtn">Approve ∞</button>
+            </div>
           </div>
           <div class="card">
             <h3>Approve Borrowed</h3>
             <input id="approveBorrowedAmount" type="text" placeholder="amount" />
-            <button id="approveBorrowedBtn">Approve</button>
+            <div>
+              <button id="approveBorrowedBtn">Approve</button>
+              <button id="approveBorrowedInfBtn">Approve ∞</button>
+            </div>
           </div>
           <div class="card">
             <h3>Add Collateral</h3>
@@ -102,12 +129,40 @@
           <div class="card">
             <h3>Repay Debt</h3>
             <input id="repayAmount" type="text" placeholder="amount" />
-            <button id="repayBtn">Repay</button>
+            <div>
+              <button id="repayBtn">Repay</button>
+              <button id="repayMaxBtn">Max</button>
+            </div>
           </div>
           <div class="card">
             <h3>Remove Collateral</h3>
             <input id="removeCollAmount" type="text" placeholder="amount" />
-            <button id="removeCollBtn">Remove</button>
+            <div>
+              <button id="removeCollBtn">Remove</button>
+              <button id="removeCollMaxBtn">Max</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What‑If Simulator</h2>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:160px 1fr 160px;gap:8px;align-items:center">
+            <label>Debt Δ (crvUSD)</label>
+            <input id="simDebtRange" type="range" min="-1000" max="1000" value="0" step="0.1" />
+            <input id="simDebtInput" type="text" placeholder="0.0" />
+          </div>
+          <div style="display:grid;grid-template-columns:160px 1fr 160px;gap:8px;align-items:center">
+            <label>Collateral Δ (CRV)</label>
+            <input id="simCollRange" type="range" min="-1000" max="1000" value="0" step="0.1" />
+            <input id="simCollInput" type="text" placeholder="0.0" />
+          </div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:8px;align-items:center;margin-top:8px">
+            <label>Projected Health</label>
+            <div id="simHealth">-</div>
+            <label>Projected Net (crvUSD)</label>
+            <div id="simNet">-</div>
           </div>
         </div>
       </section>
@@ -115,6 +170,6 @@
     <footer>
       <div id="msg"></div>
     </footer>
-    <script src="/app.js"></script>
+    <script src="app.js"></script>
   </body>
   </html>
